@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SignalCraft Admin - Central Hub v7.0</title>
+<link rel="stylesheet" href="admin.css"></head>
+<body>
+<header><b>🛡️ SignalCraft Admin <span>Central Hub v7.0</span></b><span id="srvStatus">Server: Checking...</span></header>
+
+<div class="login" id="loginBox">
+<h2>🔐 4 Dorja - Admin Login</h2>
+<input id="email" placeholder="Dorja 1 - Gmail - jszakir21@gmail.com">
+<input id="key" placeholder="Dorja 2 - Admin Key">
+<input id="pin" type="password" placeholder="Dorja 3 - PIN - 7777">
+<input id="master" placeholder="Dorja 4 - Master Code">
+<div class="err" id="err"></div>
+<button onclick="doLogin()">🔓 Unlock 4 Doors</button>
+<p style="font-size:12px;color:#aaa;text-align:center">Server ke jigges kore khulbe!</p>
+</div>
+
+<div class="panel" id="adminPanel">
+<div class="tabs">
+<button class="active" onclick="showTab('dash',this)">📊 Dashboard</button>
+<button onclick="showTab('division',this)">🧩 Division</button>
+<button onclick="showTab('platform',this)">🌐 Platforms</button>
+<button onclick="showTab('server',this)">🌐 Servers</button>
+<button onclick="showTab('features',this)">⚙️ Features</button>
+<button onclick="showTab('ai',this)">🤖 My Own AI</button>
+<button onclick="showTab('guardian',this)">🛡️ Guardian</button>
+<button onclick="showTab('payment',this)">💰 Payment</button>
+<button onclick="showTab('logs',this)">📄 Logs + Backup</button>
+</div>
+
+<div id="tab-dash" class="card"><h3>📊 Dashboard</h3>
+<div class="grid">
+<div class="stat"><div>Visits</div><b id="sVisits">0</b></div>
+<div class="stat"><div>Tools Used</div><b id="sTools">0</b></div>
+<div class="stat"><div>Platforms</div><b id="sPlat">0</b></div>
+<div class="stat"><div>Servers</div><b id="sServ">0</b></div>
+<div class="stat"><div>Divisions</div><b id="sDiv">0</b></div>
+<div class="stat"><div>Blocked IPs</div><b id="sBlock">0</b></div>
+</div>
+<label>Server URL - Render / Laptop:</label>
+<input id="serverUrl" value="https://js-signalcraft-server.onrender.com">
+<button class="btn" onclick="saveServer()">💾 Save Server URL</button>
+<button class="btn2" onclick="loadAll()">🔄 Refresh</button>
+</div>
+
+<div id="tab-division" class="card" style="display:none"><h3>🧩 Division Builder</h3>
+<input id="divId" placeholder="Division ID - jemon: jobs"><input id="divName" placeholder="Division Name - jemon: Jobs">
+<input id="divIcon" placeholder="Icon - jemon: 💼"><input id="divDesc" placeholder="Description">
+<button class="btn" onclick="addDivision()">➕ Division Banano</button><div id="divList"></div></div>
+
+<div id="tab-platform" class="card" style="display:none"><h3>🌐 Platforms</h3>
+<input id="platId" placeholder="Platform ID - jemon: shop"><input id="platName" placeholder="Platform Name"><input id="platUrl" placeholder="Platform URL">
+<button class="btn" onclick="addPlatform()">➕ Add Platform</button><div id="platList"></div></div>
+
+<div id="tab-server" class="card" style="display:none"><h3>🌐 Servers</h3>
+<input id="servId" placeholder="Server ID - jemon: database-1"><input id="servName" placeholder="Server Name"><input id="servUrl" placeholder="Server URL">
+<button class="btn" onclick="addServer()">➕ Connect Server</button><div id="servList"></div></div>
+
+<div id="tab-features" class="card" style="display:none"><h3>⚙️ Features ON / OFF - 19 Division</h3><div id="featList"></div></div>
+
+<div id="tab-ai" class="card" style="display:none"><h3>🤖 My Own AI - Kono Bahirer API Na!</h3>
+<input id="aiQ" placeholder="AI ke proshno koren - jemon: SQL Injection ki?">
+<button class="btn" onclick="askAI()">🤖 AI ke Jigges Koren</button>
+<div id="aiAns" style="margin:10px 0;background:#0a0f1e;padding:12px;border-radius:8px;min-height:40px"></div>
+<hr><h3>🧠 AI ke Shikhan</h3>
+<input id="trainQ" placeholder="Proshno"><input id="trainA" placeholder="Uttor">
+<button class="btn" onclick="trainAI()">➕ AI ke Shikhan</button></div>
+
+<div id="tab-guardian" class="card" style="display:none"><h3>🛡️ Guardian AI</h3>
+<button class="btn" onclick="loadGuardian()">📋 Guardian Report</button><pre id="guardianOut">Report ekhane asbe...</pre></div>
+
+<div id="tab-payment" class="card" style="display:none"><h3>💰 Payment Gateway - OFF ache! ON korle chalu!</h3>
+<p style="font-size:13px;color:#aaa">bKash / Nagad / Stripe - 3 tai kora jabe! Ekhon OFF! Niche setting kore ON korben!</p>
+<label>bKash Number:</label><input id="bkashNum" placeholder="01XXXXXXXXX">
+<label>Nagad Number:</label><input id="nagadNum" placeholder="01XXXXXXXXX">
+<label>Stripe Key (Bideshi Customer er jonno):</label><input id="stripeKey" placeholder="pk_... thakle likhen, na thakle khali rakhen">
+<label>Payment ON korben?</label>
+<select id="payOn"><option value="off">OFF - Ekhon Payment Lagbe Na</option><option value="on">ON - Payment Chalu Koren</option></select>
+<button class="btn" onclick="savePayment()">💾 Payment Setting Save</button>
+<div id="payMsg" style="margin-top:10px"></div>
+<div class="row"><span>💰 Orders Division</span><span id="payStatus" class="off">OFF ❌</span></div>
+</div>
+
+<div id="tab-logs" class="card" style="display:none"><h3>📄 Logs + Backup</h3>
+<button class="btn" onclick="loadLogs()">📄 Logs</button>
+<button class="btn" onclick="downloadBackup()">💾 Backup Download</button>
+<button class="btn2" onclick="logout()">🚪 Logout</button><pre id="logsOut">Logs ekhane...</pre></div>
+</div>
+<script src="admin.js"></script>
+</body></html>
