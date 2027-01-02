@@ -1,110 +1,116 @@
-// JS Eva - Admin Panel JS - FINAL - Ekhane Server Jukto Korben!
-let API = localStorage.getItem("EVA_SERVER_URL") || "https://js-signalcraft-server.onrender.com";
-document.addEventListener("DOMContentLoaded", () => {
-  const el = document.getElementById("serverUrl");
-  if (el) el.value = API;
-});
-let adminEmail = "";
+// JS SignalCraft - Server Admin Panel - admin.js
+let API = localStorage.getItem("JS_SERVER_URL") || "";
+let token = "";
+if(API) document.getElementById("serverUrl").value = API;
 
 function saveUrl(){
-  const v = document.getElementById("serverUrl").value.trim();
-  if(!v){ alert("Server URL din!"); return; }
-  API = v.replace(/\/$/, "");
-  localStorage.setItem("EVA_SERVER_URL", API);
-  alert("Server Jukto Hoise! - " + API);
+  API = document.getElementById("serverUrl").value.trim();
+  if(!API){ alert("Server URL din!"); return; }
+  localStorage.setItem("JS_SERVER_URL", API);
+  alert("Server Jukto Hoise - JS SignalCraft!");
 }
-
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("pass").value;
-  if(!email || !password){ alert("Gmail + Password lagbe!"); return; }
+  if(!API){ alert("Age Server URL din!"); return; }
+  let email = document.getElementById("email").value.trim();
+  let pass = document.getElementById("pass").value.trim();
+  if(!email || !pass){ alert("Gmail + Password din!"); return; }
   try{
-    const r = await fetch(API + "/api/admin-login", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ email, password }) });
-    const d = await r.json();
-    if(d.success){ adminEmail = email; document.getElementById("panel").style.display="block"; alert("Welcome Ostad!"); loadData(); }
-    else alert(d.error || "Login Vul!");
-  }catch(e){ alert("Server Connect Hocche Na! URL Check Koren! - " + e.message); }
+    let r = await fetch(API + "/api/admin-login", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ email, pass }) });
+    let d = await r.json();
+    if(!d.success){ alert(d.error); return; }
+    token = d.token;
+    document.getElementById("panel").style.display = "block";
+    alert("Server Admin Login Hoise!");
+    loadData();
+  }catch(e){ alert("Server connect hocche na!"); }
 }
-
 async function loadData(){
+  if(!token) return;
   try{
-    const s = await (await fetch(API + "/api/admin-settings")).json();
-    const st = s.settings || {};
-    document.getElementById("paidPrice").value = st.paidPriceMonthly || 499;
-    document.getElementById("apiPrice").value = st.apiPriceMonthly || 999;
-    document.getElementById("freeLimit").value = st.freeLimitPerDay || 6;
-    document.getElementById("bkash").value = st.paymentBkash || "";
-    document.getElementById("nagad").value = st.paymentNagad || "";
-    document.getElementById("bankName").value = st.paymentBankName || "";
-    document.getElementById("bankAcc").value = st.paymentBankAccount || "";
-    document.getElementById("bankHolder").value = st.paymentBankHolder || "";
+    let r = await fetch(API + "/api/admin-data", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token }) });
+    let d = await r.json();
+    if(!d.success){ alert(d.error); return; }
+    // Settings - Input e bosano!
+    document.getElementById("paidPrice").value = d.settings.paidPriceMonthly;
+    document.getElementById("apiPrice").value = d.settings.apiPriceMonthly;
+    document.getElementById("freeLimit").value = d.settings.freeLimitPerDay;
+    document.getElementById("bkash").value = d.settings.paymentBkash;
+    document.getElementById("nagad").value = d.settings.paymentNagad;
+    document.getElementById("bankName").value = d.settings.paymentBankName;
+    document.getElementById("bankAcc").value = d.settings.paymentBankAccount;
+    document.getElementById("bankHolder").value = d.settings.paymentBankHolder;
+    document.getElementById("musicOn").value = String(d.settings.musicOn);
+    document.getElementById("voiceOn").value = String(d.settings.voiceOn);
+    document.getElementById("videoOn").value = String(d.settings.videoOn);
 
-    const p = await (await fetch(API + "/api/payments")).json();
-    let html = "";
-    if(!p.payments || p.payments.length===0) html = "Kono Payment Request nai!";
-    else {
-      for(const x of p.payments){
-        html += "ID: " + x.id + " | Email: " + x.email + " | Method: " + x.method + " | TrxID: " + x.trxId + " | Status: " + x.status + "\n";
-        html += "<button onclick=\"approvePay('" + x.id + "')\">Approve ✅</button> <button onclick=\"rejectPay('" + x.id + "')\">Reject ❌</button>\n\n";
+    // Payments!
+    let payHtml = "";
+    if(!d.payments.length) payHtml = "Kono Payment Request nai!";
+    d.payments.forEach(p=>{
+      payHtml += "ID: "+p.id+"\nEmail: "+p.email+"\nMethod: "+p.method+" | Trx: "+p.trxId+" | Num: "+p.senderNumber+"\nStatus: "+p.status+"\n";
+      if(p.status==="pending"){
+        payHtml += "[Approve korle - Paid hobe!]\n";
       }
-    }
-    document.getElementById("payments").innerHTML = html;
+      payHtml += "----\n";
+    });
+    document.getElementById("payments").innerText = payHtml;
+    // Payments e Approve button - alada kore - prompt diye!
+    window._payments = d.payments;
 
-    const l = await (await fetch(API + "/api/admin-logs")).json();
-    document.getElementById("logs").innerText = "Blocked: " + JSON.stringify(l.blocked) + "\n\nUsers:\n" + JSON.stringify(l.users, null, 2) + "\n\nLogs:\n" + JSON.stringify(l.logs, null, 2);
-  }catch(e){ alert("Load Vul! - " + e.message); }
+    // Users + Logs!
+    let logHtml = "USERS ("+d.users.length+" jon):\n";
+    d.users.forEach(u=>{ logHtml += "- "+u.email+" | Paid: "+(u.isPaid?"YES":"NO")+" | FreeUsed: "+u.freeUsed+"\n"; });
+    logHtml += "\nBLOCKED IP ("+d.blockedIps.length+"): "+d.blockedIps.join(", ")+"\n\nLOGS:\n";
+    d.logs.slice(-30).forEach(l=>{ logHtml += l.time.slice(11,19)+" - "+l.msg+"\n"; });
+    document.getElementById("logs").innerText = logHtml;
+
+    // Payment Approve - Prompt!
+    // Admin chaile - Pay ID likhe Approve korte parbe!
+  }catch(e){ alert("Data load hocche na!"); }
 }
-
 async function saveSettings(){
-  const body = {
+  let settings = {
     paidPriceMonthly: Number(document.getElementById("paidPrice").value),
     apiPriceMonthly: Number(document.getElementById("apiPrice").value),
     freeLimitPerDay: Number(document.getElementById("freeLimit").value),
-    paymentBkash: document.getElementById("bkash").value,
-    paymentNagad: document.getElementById("nagad").value,
-    paymentBankName: document.getElementById("bankName").value,
-    paymentBankAccount: document.getElementById("bankAcc").value,
-    paymentBankHolder: document.getElementById("bankHolder").value
+    paymentBkash: document.getElementById("bkash").value.trim(),
+    paymentNagad: document.getElementById("nagad").value.trim(),
+    paymentBankName: document.getElementById("bankName").value.trim(),
+    paymentBankAccount: document.getElementById("bankAcc").value.trim(),
+    paymentBankHolder: document.getElementById("bankHolder").value.trim(),
+    musicOn: document.getElementById("musicOn").value==="true",
+    voiceOn: document.getElementById("voiceOn").value==="true",
+    videoOn: document.getElementById("videoOn").value==="true"
   };
-  const r = await fetch(API + "/api/admin-settings", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
-  const d = await r.json();
-  alert(d.success ? "Settings Save Hoise!" : "Vul!");
+  let r = await fetch(API + "/api/admin-save-settings", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token, settings }) });
+  let d = await r.json();
+  alert(d.success ? "Settings Save Hoise!" : d.error);
 }
-
 async function changePass(){
-  const oldPassword = document.getElementById("oldPass").value;
-  const newPassword = document.getElementById("newPass").value;
-  if(!newPassword || newPassword.length < 8){ alert("Notun Password 8+!"); return; }
-  const r = await fetch(API + "/api/admin-change-password", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ email: adminEmail, oldPassword, newPassword }) });
-  const d = await r.json();
+  let oldPass = document.getElementById("oldPass").value;
+  let newPass = document.getElementById("newPass").value;
+  let r = await fetch(API + "/api/admin-change-pass", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token, oldPass, newPass }) });
+  let d = await r.json();
   alert(d.success ? d.message : d.error);
 }
-
-async function approvePay(payId){
-  const r = await fetch(API + "/api/payment-approve", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ payId }) });
-  const d = await r.json();
-  alert(d.success ? d.message : d.error);
-  loadData();
+async function approvePay(){
+  let payId = prompt("Pay ID din - Payments e dekhun:");
+  if(!payId) return;
+  let r = await fetch(API + "/api/admin-payment-action", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token, payId, action:"approve" }) });
+  let d = await r.json(); alert(d.success ? d.message : d.error); loadData();
 }
-
-async function rejectPay(payId){
-  await fetch(API + "/api/payment-reject", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ payId }) });
-  alert("Reject Hoise!");
-  loadData();
-}
-
 async function blockIp(){
-  const ip = document.getElementById("blockIp").value;
+  let ip = document.getElementById("blockIp").value.trim();
   if(!ip){ alert("IP din!"); return; }
-  await fetch(API + "/api/admin-block-ip", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ ip }) });
-  alert("IP Block Hoise!");
-  loadData();
+  let r = await fetch(API + "/api/admin-block-ip", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token, ip, action:"block" }) });
+  let d = await r.json(); alert("IP Block Hoise!"); loadData();
 }
-
 async function unblockIp(){
-  const ip = document.getElementById("blockIp").value;
+  let ip = document.getElementById("blockIp").value.trim();
   if(!ip){ alert("IP din!"); return; }
-  await fetch(API + "/api/admin-unblock-ip", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ ip }) });
-  alert("IP Unblock Hoise!");
-  loadData();
+  let r = await fetch(API + "/api/admin-block-ip", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ token, ip, action:"unblock" }) });
+  let d = await r.json(); alert("IP Unblock Hoise!"); loadData();
 }
+// Payment Approve er jonno - Extra button - prompt diye!
+// Admin - Payments dekhe - Pay ID copy kore - Approve korte parbe!
+setInterval(()=>{ if(token) loadData(); }, 60000);
