@@ -1,34 +1,24 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JS Eva - Admin Panel</title>
-<link rel="stylesheet" href="admin.css">
-</head>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JS SignalCraft - Server Admin</title><link rel="stylesheet" href="admin.css"></head>
 <body>
 <div class="box">
+<h1>JS SignalCraft 🔐</h1>
+<p>Server Admin Panel - Server Control</p>
 
-<h1>JS Eva - Admin Panel 🔐</h1>
-<p>2 Dorja - Gmail + Password</p>
-
-<!-- Server Jukto -->
 <label>Server URL</label>
 <input id="serverUrl" placeholder="https://js-signalcraft-server.onrender.com">
 <button onclick="saveUrl()">Server Jukto Korun</button>
-
 <hr>
 
-<!-- 2 Dorja Login -->
 <label>Gmail</label>
-<input id="email" placeholder="Gmail - jszakir21@gmail.com">
+<input id="email" placeholder="jszakir21@gmail.com">
 <label>Password</label>
 <input id="pass" type="password" placeholder="Password">
 <button onclick="login()">Login</button>
 
 <div id="panel" style="display:none">
 
-<h2>⚙️ Settings - Dam + Payment</h2>
+<h2>⚙️ Server Settings - Dam + Payment</h2>
 <label>Paid Price (Taka / Month)</label>
 <input id="paidPrice" type="number" placeholder="499">
 <label>API Price (Taka / Month)</label>
@@ -40,11 +30,11 @@
 <label>Nagad Number</label>
 <input id="nagad" placeholder="01XXXXXXXXX">
 <label>Bank Name</label>
-<input id="bankName" placeholder="Ex: Dutch Bangla Bank">
+<input id="bankName" placeholder="Dutch Bangla Bank">
 <label>Bank Account No</label>
 <input id="bankAcc" placeholder="Account No">
 <label>Bank Holder Name</label>
-<input id="bankHolder" placeholder="Holder Name">
+<input id="bankHolder" placeholder="Zakir Hussain">
 <label>Music ON / OFF</label>
 <select id="musicOn"><option value="true">ON</option><option value="false">OFF</option></select>
 <label>Voice ON / OFF</label>
@@ -55,10 +45,10 @@
 
 <h2>🔑 Password Bodlan</h2>
 <input id="oldPass" type="password" placeholder="Purano Password">
-<input id="newPass" type="password" placeholder="Notun Password - 8+ okkhor">
+<input id="newPass" type="password" placeholder="Notun Password - 8+">
 <button onclick="changePass()">Password Bodlan</button>
 
-<h2>💰 Payment Requests - bKash / Nagad / Bank</h2>
+<h2>💰 Payment Requests</h2>
 <div id="payments" class="card">Load hocche...</div>
 <button onclick="loadData()">Refresh</button>
 
@@ -73,5 +63,4 @@
 </div>
 </div>
 <script src="admin.js"></script>
-</body>
-</html>
+</body></html>
